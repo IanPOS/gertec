@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: gertec
+
+# Ativar profile: java -jar app.jar --spring.profiles.active=prod
+# Em dev local não precisa setar — o default já usa mock da lib nativa
+
+server:
+  port: 8080
+
+gertec:
+  polling-interval-ms: 50   # intervalo do loop CheckCMD (ms)
+  display-time-seconds: 15  # tempo que o produto fica visível no terminal (segundos)
+
+sankhya:
+  base-url: ${SANKHYA_BASE_URL:http://localhost:8099}
+  client-id: ${SANKHYA_CLIENT_ID:dev-client}
+  client-secret: ${SANKHYA_CLIENT_SECRET:dev-secret}
+  token: ${SANKHYA_TOKEN:dev-token}
+  timeout-seconds: 5
+  cache:
+    product-ttl-minutes: 240       # TTL do cache Caffeine para consultas individuais
+    not-found-ttl-minutes: 30      # TTL para barcodes nao encontrados
+    fallback-ttl-hours: 24         # TTL do cache stale (servido quando Sankhya indisponivel)
+    max-size: 10000
+    preload-enabled: true          # pre-carga em massa de todos os produtos na startup
+    preload-interval-minutes: 120  # intervalo entre ciclos de pre-carga
+    preload-page-size: 5000        # registros por pagina na query paginada
+
+# ── Actuator ──────────────────────────────────────────────────────────────────
+# Health check disponível em: http://<host>:8080/actuator/health
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, productcache
+  endpoint:
+    health:
+      show-details: when-authorized

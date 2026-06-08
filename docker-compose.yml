@@ -1,0 +1,37 @@
+services:
+
+  gertec:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: gertec:latest
+    container_name: gertec
+
+    ports:
+      # Spring Boot — acesso via http://<IP-da-maquina>:8080/actuator/health
+      - "8080:8080"
+      # Protocolo SC501 — terminais GERTEC conectam nesta porta
+      - "6500:6500"
+
+    env_file:
+      - .env
+
+    environment:
+      SPRING_PROFILES_ACTIVE: prod,sankhya
+
+    # Sobe somente quando o Spring Boot responder /actuator/health
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+    restart: unless-stopped
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

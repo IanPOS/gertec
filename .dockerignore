@@ -1,0 +1,27 @@
+# Build output (copiado via multi-stage build)
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentação (não precisa ir para a imagem)
+docs/
+*.pdf
+*.md
+!README.md
+
+# Testes locais
+**/*Test.java
+**/*Tests.java
+
+# Maven wrapper (não usado dentro do container — usa o Maven da imagem base)
+.mvn/
+mvnw
+mvnw.cmd
